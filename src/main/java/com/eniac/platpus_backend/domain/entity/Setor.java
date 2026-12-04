@@ -1,3 +1,4 @@
+
 package com.eniac.platpus_backend.domain.entity;
 
 import jakarta.persistence.*;
@@ -6,22 +7,40 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.OffsetDateTime;
+import java.util.UUID;
+
 @Entity
-@Table(name = "modalidades")
+@Table(name = "setores")
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
 @Setter
 public class Setor {
 
-    public class Modalidade {
-
         @Id
         @GeneratedValue(strategy = GenerationType.UUID)
-        private Long id;
+        private UUID id;
 
+        @Column(nullable = false, length = 150)
         private String nome;
 
-        private Setor setor;
-    }
+        @Column(nullable = false, unique = true, length = 20)
+        private String sigla;
+
+        @Column(length = 255)
+        private String descricao;
+
+        @Column(nullable = false)
+        private Boolean ativo = true;
+
+        @Column(name = "criado_em", nullable = false)
+        private OffsetDateTime criadoEm;
+
+        @PrePersist
+        public void prePersist() {
+                if (criadoEm == null) {
+                        criadoEm = OffsetDateTime.now();
+                }
+        }
 }

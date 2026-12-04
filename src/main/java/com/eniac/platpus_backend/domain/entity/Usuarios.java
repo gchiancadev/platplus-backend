@@ -1,7 +1,6 @@
     package com.eniac.platpus_backend.domain.entity;
 
     import com.eniac.platpus_backend.domain.enums.Perfil;
-    import com.eniac.platpus_backend.domain.enums.Setor;
     import com.eniac.platpus_backend.domain.enums.StatusCadastro;
     import jakarta.persistence.*;
     import lombok.Getter;
@@ -38,9 +37,9 @@
         @Enumerated(EnumType.STRING)
         @Column(length = 50, nullable = false)
         private Perfil perfil;
-    
-        @Enumerated(EnumType.STRING)
-        @Column(length = 50)
+
+        @ManyToOne(fetch = FetchType.LAZY)
+        @JoinColumn(name = "setor_id")
         private Setor setor;
 
         @Enumerated(EnumType.STRING)
