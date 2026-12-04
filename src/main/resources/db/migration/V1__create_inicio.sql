@@ -1,72 +1,168 @@
-CREATE TABLE usuario(
-    id         INTEGER PRIMARY KEY,
-    authUserId UUID UNIQUE,
-    ra VARCHAR(150) NOT NULL UNIQUE,
-    nome       VARCHAR(150) NOT NULL,
-    email      VARCHAR(150) NOT NULL UNIQUE,UNIQUE,
-    telefone   VARCHAR(20)  NOT NULL UNIQUE,
-    perfil     Varchar(20)  NOT NULL UNIQUE,
-    setor VARCHAR(50),
-    setor_cadastra      VARCHAR(150) NOT NULL DEFAULT 'PEDENTE',UNIQUE,
-    cadastrado VARCHAR(150) NOT NULL DEFAULT
+
+-- 1. SETORES
+CREATE TABLE setores (
+                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                         nome VARCHAR(150) NOT NULL,
+                         sigla VARCHAR(20) NOT NULL UNIQUE,
+                         descricao VARCHAR(255),
+                         ativo BOOLEAN NOT NULL DEFAULT TRUE,
+                         criado_em TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE tarefas(
 
-    id INTEGER PRIMARY KEY,
-    nome VARCHAR(150) NOT NULL,
-    descricao VARCHAR(150),
-    responsavel VARCHAR(150) NOT NULL,
-    projeto VARCHAR(100) NOT NULL UNIQUE,
-    sprint VARCHAR(140) NOT NULL,
-    prazo TIMESTAMP WITH TIME ZONE,
-    prioridade VARCHAR(30) NOT NULL,
-    etapa VARCHAR(30) NOT NULL,
-    FOREIGN KEY ==================================================
+-- 2. USUARIOS
+CREATE TABLE usuarios (
+                          id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                          auth_user_id UUID UNIQUE,
+                          ra VARCHAR(20) NOT NULL UNIQUE,
+                          nome VARCHAR(150) NOT NULL,
+                          email VARCHAR(150) NOT NULL UNIQUE,
+                          telefone VARCHAR(20),
+                          perfil VARCHAR(50) NOT NULL,
+                          setor_id UUID,
+                          status_cadastro VARCHAR(20) NOT NULL DEFAULT 'PENDENTE',
+                          cadastrado_por_id UUID,
+
+                          CONSTRAINT fk_usuario_setor
+                              FOREIGN KEY (setor_id) REFERENCES setores(id),
+
+                          CONSTRAINT fk_usuario_cadastrado_por
+                              FOREIGN KEY (cadastrado_por_id) REFERENCES usuarios(id),
+
+                          CONSTRAINT chk_estagiario_setor
+                              CHECK (perfil <> 'ESTAGIARIO' OR setor_id IS NOT NULL)
 );
 
-CREATE TABLE sprint(
 
-    id INTEGER PRIMARY KEY,
-    numero INTEGER NOT NULL,
-    sprintName VARCHAR(150) NOT NULL,
-    projeto VARCHAR(150),
-    status VARCHAR(150) NOT NULL,
-    projeto VARCHAR(100) NOT NULL UNIQUE,
-    dataInicio TIMESTAMP WITH TIME ZONE,
-    dataFim TIMESTAMP WITH TIME ZONE,
-    dataCriado TIMESTAMP WITH TIME ZONE NOT NULL,
-    atualizado TIMESTAMP WITH TIME ZONE,
-    FOREIGN KEY ==================================================
+-- 3. GRUPOS
+CREATE TABLE grupos (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        nome VARCHAR(150) NOT NULL,
+                        lider_id UUID NOT NULL,
+                        capacidade INTEGER NOT NULL DEFAULT 4,
 
+                        CONSTRAINT fk_grupo_lider
+                            FOREIGN KEY (lider_id) REFERENCES usuarios(id),
+
+                        CONSTRAINT chk_grupo_capacidade
+                            CHECK (capacidade BETWEEN 1 AND 4)
 );
 
-CREATE TABLE projetos(
 
-    id INTEGER PRIMARY KEY ,
-    idDesafio VARCHAR(20),
-    nome VARCHAR(20),
-    setorProjeto VARCHAR(20),
-    dataCriado TIMESTAMP WITH TIME ZONE,
-    prazo TIMESTAMP WITH TIME ZONE,
-    responsavel VARCHAR(140) NOT NULL UNIQUE ,
-    grupo VARCHAR(140) NOT NULL UNIQUE ,
-    descricao VARCHAR(150),
-    tipoProjeto VARCHAR(30),
-    status  VARCHAR(150) NOT NULL DEFAULT 'PLANEJADO',UNIQUE
+-- 4. MEMBROS DOS GRUPOS
+CREATE TABLE grupo_membros (
+                               grupo_id UUID NOT NULL,
+                               usuario_id UUID NOT NULL,
+
+                               PRIMARY KEY (grupo_id, usuario_id),
+                               UNIQUE (usuario_id),
+
+                               CONSTRAINT fk_membro_grupo
+                                   FOREIGN KEY (grupo_id) REFERENCES grupos(id),
+
+                               CONSTRAINT fk_membro_usuario
+                                   FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
 );
 
-CREATE TABLE grupo(
 
-    id INTEGER PRIMARY KEY ,
-    nome VARCHAR(150),
-    lider VARCHAR(150),
-    capacidade INTEGER,
-    membros VARCHAR
-)
+-- 5. PROJETOS
+CREATE TABLE projetos (
+                          id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                          id_desafio VARCHAR(20) UNIQUE,
+                          nome VARCHAR(150) NOT NULL,
+                          setor_projeto VARCHAR(50),
+                          data_criacao TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+                          prazo TIMESTAMPTZ,
+                          responsavel_id UUID NOT NULL,
+                          grupo_id UUID UNIQUE,
+                          descricao TEXT,
+                          tipo_projeto VARCHAR(30),
+                          status VARCHAR(30) NOT NULL DEFAULT 'PLANEJADO',
 
-CREATE TABLE grupo(
+                          CONSTRAINT fk_projeto_responsavel
+                              FOREIGN KEY (responsavel_id) REFERENCES usuarios(id),
 
-    id INTEGER PRIMARY KEY ,
-    nome VARCHAR(150),
-)
+                          CONSTRAINT fk_projeto_grupo
+                              FOREIGN KEY (grupo_id) REFERENCES grupos(id)
+);
+
+
+-- 6. SUPERVISORES DOS PROJETOS
+CREATE TABLE projeto_supervisores (
+                                      projeto_id UUID NOT NULL,
+                                      usuario_id UUID NOT NULL,
+
+                                      PRIMARY KEY (projeto_id, usuario_id),
+
+                                      CONSTRAINT fk_supervisor_projeto
+                                          FOREIGN KEY (projeto_id) REFERENCES projetos(id),
+
+                                      CONSTRAINT fk_projeto_supervisor
+                                          FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+);
+
+
+-- 7. SPRINTS
+CREATE TABLE sprints (
+                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                         numero INTEGER NOT NULL,
+                         sprint_name VARCHAR(150) NOT NULL,
+                         projeto_id UUID NOT NULL,
+                         status VARCHAR(50) NOT NULL,
+                         data_inicio TIMESTAMPTZ,
+                         data_fim TIMESTAMPTZ,
+                         data_criacao TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                         atualizado TIMESTAMPTZ,
+
+                         CONSTRAINT fk_sprint_projeto
+                             FOREIGN KEY (projeto_id) REFERENCES projetos(id),
+
+                         CONSTRAINT uq_sprint_projeto_numero
+                             UNIQUE (projeto_id, numero),
+
+                         CONSTRAINT chk_sprint_numero
+                             CHECK (numero >= 1)
+);
+
+
+-- 8. TAREFAS
+CREATE TABLE tarefas (
+                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                         nome VARCHAR(150) NOT NULL,
+                         descricao TEXT NOT NULL,
+                         responsavel_id UUID,
+                         projeto_id UUID NOT NULL,
+                         sprint_id UUID,
+                         prazo TIMESTAMPTZ,
+                         prioridade VARCHAR(30) NOT NULL,
+                         etapa VARCHAR(30) NOT NULL,
+
+                         CONSTRAINT fk_tarefa_responsavel
+                             FOREIGN KEY (responsavel_id) REFERENCES usuarios(id),
+
+                         CONSTRAINT fk_tarefa_projeto
+                             FOREIGN KEY (projeto_id) REFERENCES projetos(id),
+
+                         CONSTRAINT fk_tarefa_sprint
+                             FOREIGN KEY (sprint_id) REFERENCES sprints(id)
+);
+
+
+-- 9. INDEXES
+CREATE INDEX idx_usuarios_setor
+    ON usuarios(setor_id);
+
+CREATE INDEX idx_grupo_membros_usuario
+    ON grupo_membros(usuario_id);
+
+CREATE INDEX idx_projetos_responsavel
+    ON projetos(responsavel_id);
+
+CREATE INDEX idx_sprints_projeto
+    ON sprints(projeto_id);
+
+CREATE INDEX idx_tarefas_projeto
+    ON tarefas(projeto_id);
+
+CREATE INDEX idx_tarefas_sprint
+    ON tarefas(sprint_id);

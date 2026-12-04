@@ -1,5 +1,5 @@
 
-package com.eniac.platpus_backend.domain.entity;
+package com.eniac.platpus_backend.domain;
 
 import com.eniac.platpus_backend.domain.enums.SetorProjeto;
 import com.eniac.platpus_backend.domain.enums.StatusProjeto;
