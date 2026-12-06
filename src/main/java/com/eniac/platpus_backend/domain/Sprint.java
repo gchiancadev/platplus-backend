@@ -40,7 +40,7 @@ public class Sprint {
     private Projetos projeto;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status_sprint", nullable = false, length = 30)
+    @Column(name = "stauts", nullable = false, length = 150)
     private StatusSprint statusSprint;
 
     @Column(name = "data_inicio")
@@ -49,10 +49,10 @@ public class Sprint {
     @Column(name = "data_fim")
     private LocalDateTime dataFim;
 
-    @Column(name = "criado_em", nullable = false, updatable = false)
+    @Column(name = "data_criacao", nullable = false, updatable = false)
     private LocalDateTime dataCriacao;
 
-    @Column(name = "atualizado_em")
+    @Column(name = "atualizado")
     private LocalDateTime atualizadoEm;
 
     @PrePersist

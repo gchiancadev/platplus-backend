@@ -1,6 +1,5 @@
 package com.eniac.platpus_backend.dto;
 
-import com.eniac.platpus_backend.domain.Setor;
 import com.eniac.platpus_backend.domain.Usuarios;
 import com.eniac.platpus_backend.domain.enums.Perfil;
 import com.eniac.platpus_backend.domain.enums.StatusCadastro;

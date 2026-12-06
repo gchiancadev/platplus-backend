@@ -1,7 +1,7 @@
 package com.eniac.platpus_backend.domain.enums;
 
 public enum Turno {
-    Matutino,
+    MATUTINO,
     VESPETINO,
     N1,
     N2

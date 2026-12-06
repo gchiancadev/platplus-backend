@@ -39,24 +39,26 @@ public record UsuariosRequest(
 
 ) {
 
-    public Usuarios toEntity() {
-        Usuarios usuarios = new Usuarios();
+    public Usuarios toEntity(Setor setor) {
+        Usuarios usuario = new Usuarios();
 
-        usuarios.setRa(ra);
-        usuarios.setNome(nome);
-        usuarios.setEmail(email);
-        usuarios.setTelefone(telefone);
-        usuarios.setPerfil(perfil);
-        usuarios.setTurno(turno);
+        usuario.setRa(ra);
+        usuario.setNome(nome);
+        usuario.setEmail(email);
+        usuario.setTelefone(telefone);
+        usuario.setPerfil(perfil);
+        usuario.setSetor(setor);
+        usuario.setTurno(turno);
 
-        return usuarios;
+        return usuario;
     }
 
-    public void preencher(Usuarios usuarios) {
-        usuarios.setNome(nome);
-        usuarios.setEmail(email);
-        usuarios.setTelefone(telefone);
-        usuarios.setPerfil(perfil);
-        usuarios.setTurno(turno);
+    public void preencher(Usuarios usuario, Setor setor) {
+        usuario.setNome(nome);
+        usuario.setEmail(email);
+        usuario.setTelefone(telefone);
+        usuario.setPerfil(perfil);
+        usuario.setSetor(setor);
+        usuario.setTurno(turno);
     }
 }

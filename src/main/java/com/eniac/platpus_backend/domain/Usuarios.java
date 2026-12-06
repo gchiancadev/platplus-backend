@@ -55,6 +55,7 @@ public class Usuarios {
     @JoinColumn(name = "cadastrado_por_id")
     private Usuarios cadastradoPor;
 
+
     @PrePersist
     @PreUpdate
     private void validarDados() {
@@ -62,6 +63,12 @@ public class Usuarios {
         if (perfil == null) {
             throw new IllegalArgumentException(
                     "O perfil deve ser informado."
+            );
+        }
+
+        if (statusCadastro == null) {
+            throw new IllegalArgumentException(
+                    "O status do cadastro deve ser informado."
             );
         }
 

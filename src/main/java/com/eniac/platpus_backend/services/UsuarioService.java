@@ -1,23 +1,43 @@
 
 package com.eniac.platpus_backend.services;
 
+import com.eniac.platpus_backend.domain.Setor;
 import com.eniac.platpus_backend.domain.Usuarios;
 import com.eniac.platpus_backend.dto.UsuariosRequest;
 import com.eniac.platpus_backend.dto.UsuariosResponse;
+import com.eniac.platpus_backend.exception.ConflitoException;
+import com.eniac.platpus_backend.exception.RecursoNaoEncontradoException;
+import com.eniac.platpus_backend.repository.ISetor;
 import com.eniac.platpus_backend.repository.IUsuarios;
 
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class UsuarioService {
 
     private final IUsuarios iUsuarios;
+    private final ISetor iSetor;
 
-    public UsuarioService(IUsuarios iUsuarios) {
+    public UsuarioService(IUsuarios iUsuarios, ISetor iSetor) {
         this.iUsuarios = iUsuarios;
+        this.iSetor = iSetor;
+    }
+
+    // BUSCAR SETOR
+    private Setor buscarSetor(UUID setorId) {
+
+        if (setorId == null) {
+            return null;
+        }
+
+        return iSetor.findById(setorId)
+                .orElseThrow(() ->
+                        new RecursoNaoEncontradoException("Setor não encontrado.")
+                );
     }
 
     // CADASTRAR USUARIO
@@ -25,18 +45,20 @@ public class UsuarioService {
     public UsuariosResponse cadastrar(UsuariosRequest usuariosRequest) {
 
         if (iUsuarios.existsByRa(usuariosRequest.ra())) {
-            throw new IllegalArgumentException(
+            throw new ConflitoException(
                     "Já existe um usuário cadastrado com esse RA."
             );
         }
 
         if (iUsuarios.existsByEmail(usuariosRequest.email())) {
-            throw new IllegalArgumentException(
+            throw new ConflitoException(
                     "Já existe um usuário cadastrado com esse email."
             );
         }
 
-        Usuarios usuarios = usuariosRequest.toEntity();
+        Setor setor = buscarSetor(usuariosRequest.setorId());
+
+        Usuarios usuarios = usuariosRequest.toEntity(setor);
 
         Usuarios usuariosSalvo = iUsuarios.save(usuarios);
 
@@ -56,7 +78,7 @@ public class UsuarioService {
     public UsuariosResponse buscarPorRA(String ra) {
 
         Usuarios usuarios = iUsuarios.findByRa(ra)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Usuário não encontrado."
                 ));
 
@@ -69,18 +91,20 @@ public class UsuarioService {
             String ra, UsuariosRequest request) {
 
         Usuarios usuarios = iUsuarios.findByRa(ra)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ConflitoException(
                         "Usuário não encontrado."
                 ));
 
         if (!usuarios.getEmail().equals(request.email())
-                && iUsuarios.existsByEmail(request.email())) {
-            throw new IllegalArgumentException(
+                && !usuarios.getEmail().equalsIgnoreCase(request.email())) {
+            throw new ConflitoException(
                     "Esse email já está cadastrado."
             );
         }
 
-        request.preencher(usuarios);
+        Setor setor = buscarSetor(request.setorId());
+
+        request.preencher(usuarios, setor);
 
         Usuarios usuariosAtualizado = iUsuarios.save(usuarios);
 
@@ -92,7 +116,7 @@ public class UsuarioService {
     public void deleteUsuarios(String ra) {
 
         Usuarios usuarios = iUsuarios.findByRa(ra)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Usuário não encontrado."
                 ));
 
