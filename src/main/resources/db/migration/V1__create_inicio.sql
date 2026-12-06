@@ -1,16 +1,21 @@
-
+-- =========================================
 -- 1. SETORES
+-- =========================================
+
 CREATE TABLE setores (
                          id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                          nome VARCHAR(150) NOT NULL,
                          sigla VARCHAR(20) NOT NULL UNIQUE,
                          descricao VARCHAR(255),
                          ativo BOOLEAN NOT NULL DEFAULT TRUE,
-                         criado_em TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+                         criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 
+-- =========================================
 -- 2. USUARIOS
+-- =========================================
+
 CREATE TABLE usuarios (
                           id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                           auth_user_id UUID UNIQUE,
@@ -20,6 +25,7 @@ CREATE TABLE usuarios (
                           telefone VARCHAR(20),
                           perfil VARCHAR(50) NOT NULL,
                           setor_id UUID,
+                          turno VARCHAR(20),
                           status_cadastro VARCHAR(20) NOT NULL DEFAULT 'PENDENTE',
                           cadastrado_por_id UUID,
 
@@ -30,11 +36,26 @@ CREATE TABLE usuarios (
                               FOREIGN KEY (cadastrado_por_id) REFERENCES usuarios(id),
 
                           CONSTRAINT chk_estagiario_setor
-                              CHECK (perfil <> 'ESTAGIARIO' OR setor_id IS NOT NULL)
+                              CHECK (perfil <> 'ESTAGIARIO' OR setor_id IS NOT NULL),
+
+                          CONSTRAINT chk_usuario_turno
+                              CHECK (
+                                  turno IS NULL OR
+                                  turno IN ('MATUTINO', 'VESPERTINO', 'N1', 'N2')
+                                  ),
+
+                          CONSTRAINT chk_estagiario_supervisor_turno
+                              CHECK (
+                                  perfil NOT IN ('ESTAGIARIO', 'SUPERVISOR')
+                                      OR turno IS NOT NULL
+                                  )
 );
 
 
+-- =========================================
 -- 3. GRUPOS
+-- =========================================
+
 CREATE TABLE grupos (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         nome VARCHAR(150) NOT NULL,
@@ -49,7 +70,10 @@ CREATE TABLE grupos (
 );
 
 
+-- =========================================
 -- 4. MEMBROS DOS GRUPOS
+-- =========================================
+
 CREATE TABLE grupo_membros (
                                grupo_id UUID NOT NULL,
                                usuario_id UUID NOT NULL,
@@ -65,54 +89,67 @@ CREATE TABLE grupo_membros (
 );
 
 
+-- =========================================
 -- 5. PROJETOS
+-- =========================================
+
 CREATE TABLE projetos (
                           id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-                          id_desafio VARCHAR(20) UNIQUE,
+                          id_desafio VARCHAR(50) UNIQUE,
                           nome VARCHAR(150) NOT NULL,
-                          setor_projeto VARCHAR(50),
-                          data_criacao TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-                          prazo TIMESTAMPTZ,
+                          setor_projeto VARCHAR(30) NOT NULL,
+                          data_criacao TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                          prazo TIMESTAMP NOT NULL,
                           responsavel_id UUID NOT NULL,
+                          mentor_id UUID NOT NULL,
                           grupo_id UUID UNIQUE,
                           descricao TEXT,
-                          tipo_projeto VARCHAR(30),
+                          tipo_projeto VARCHAR(20) NOT NULL,
                           status VARCHAR(30) NOT NULL DEFAULT 'PLANEJADO',
 
                           CONSTRAINT fk_projeto_responsavel
                               FOREIGN KEY (responsavel_id) REFERENCES usuarios(id),
+
+                          CONSTRAINT fk_projeto_mentor
+                              FOREIGN KEY (mentor_id) REFERENCES usuarios(id),
 
                           CONSTRAINT fk_projeto_grupo
                               FOREIGN KEY (grupo_id) REFERENCES grupos(id)
 );
 
 
+-- =========================================
 -- 6. SUPERVISORES DOS PROJETOS
+-- =========================================
+
 CREATE TABLE projeto_supervisores (
                                       projeto_id UUID NOT NULL,
-                                      usuario_id UUID NOT NULL,
+                                      supervisor_id UUID NOT NULL,
 
-                                      PRIMARY KEY (projeto_id, usuario_id),
+                                      PRIMARY KEY (projeto_id, supervisor_id),
 
                                       CONSTRAINT fk_supervisor_projeto
                                           FOREIGN KEY (projeto_id) REFERENCES projetos(id),
 
                                       CONSTRAINT fk_projeto_supervisor
-                                          FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+                                          FOREIGN KEY (supervisor_id) REFERENCES usuarios(id)
 );
 
 
+-- =========================================
 -- 7. SPRINTS
+-- =========================================
+
 CREATE TABLE sprints (
                          id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                          numero INTEGER NOT NULL,
                          sprint_name VARCHAR(150) NOT NULL,
                          projeto_id UUID NOT NULL,
                          status VARCHAR(50) NOT NULL,
-                         data_inicio TIMESTAMPTZ,
-                         data_fim TIMESTAMPTZ,
-                         data_criacao TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                         atualizado TIMESTAMPTZ,
+                         data_inicio TIMESTAMP,
+                         data_fim TIMESTAMP,
+                         data_criacao TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                         atualizado TIMESTAMP,
 
                          CONSTRAINT fk_sprint_projeto
                              FOREIGN KEY (projeto_id) REFERENCES projetos(id),
@@ -125,7 +162,10 @@ CREATE TABLE sprints (
 );
 
 
+-- =========================================
 -- 8. TAREFAS
+-- =========================================
+
 CREATE TABLE tarefas (
                          id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                          nome VARCHAR(150) NOT NULL,
@@ -133,7 +173,7 @@ CREATE TABLE tarefas (
                          responsavel_id UUID,
                          projeto_id UUID NOT NULL,
                          sprint_id UUID,
-                         prazo TIMESTAMPTZ,
+                         prazo TIMESTAMP,
                          prioridade VARCHAR(30) NOT NULL,
                          etapa VARCHAR(30) NOT NULL,
 
@@ -148,15 +188,24 @@ CREATE TABLE tarefas (
 );
 
 
+-- =========================================
 -- 9. INDEXES
+-- =========================================
+
 CREATE INDEX idx_usuarios_setor
     ON usuarios(setor_id);
+
+CREATE INDEX idx_usuarios_turno
+    ON usuarios(turno);
 
 CREATE INDEX idx_grupo_membros_usuario
     ON grupo_membros(usuario_id);
 
 CREATE INDEX idx_projetos_responsavel
     ON projetos(responsavel_id);
+
+CREATE INDEX idx_projetos_mentor
+    ON projetos(mentor_id);
 
 CREATE INDEX idx_sprints_projeto
     ON sprints(projeto_id);
