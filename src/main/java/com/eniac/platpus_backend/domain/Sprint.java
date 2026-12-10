@@ -1,5 +1,5 @@
 
-package com.eniac.platpus_backend.domain.entity;
+package com.eniac.platpus_backend.domain;
 
 import com.eniac.platpus_backend.domain.enums.StatusSprint;
 import jakarta.persistence.*;
@@ -32,7 +32,7 @@ public class Sprint {
     @Column(nullable = false)
     private Integer numero;
 
-    @Column(name = "sprint_name", nullable = false, length = 100)
+    @Column(name = "sprint_name", nullable = false, length = 150)
     private String sprintName;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -40,7 +40,7 @@ public class Sprint {
     private Projetos projeto;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status_sprint", nullable = false, length = 30)
+    @Column(name = "status", nullable = false, length = 50)
     private StatusSprint statusSprint;
 
     @Column(name = "data_inicio")
@@ -49,10 +49,10 @@ public class Sprint {
     @Column(name = "data_fim")
     private LocalDateTime dataFim;
 
-    @Column(name = "criado_em", nullable = false, updatable = false)
+    @Column(name = "data_criacao", nullable = false, updatable = false)
     private LocalDateTime dataCriacao;
 
-    @Column(name = "atualizado_em")
+    @Column(name = "atualizado")
     private LocalDateTime atualizadoEm;
 
     @PrePersist

@@ -1,10 +1,9 @@
 
-package com.eniac.platpus_backend.domain.entity;
+package com.eniac.platpus_backend.domain;
 
 import com.eniac.platpus_backend.domain.enums.SetorProjeto;
 import com.eniac.platpus_backend.domain.enums.StatusProjeto;
 import com.eniac.platpus_backend.domain.enums.TipoDeProjeto;
-
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -34,7 +33,9 @@ public class Projetos {
     @Column(name = "setor_projeto", nullable = false, length = 30)
     private SetorProjeto setorProjeto;
 
-    @Column(name = "data_criacao", nullable = false, updatable = false)
+    @Column(name = "data_criacao",
+            nullable = false,
+            updatable = false)
     private LocalDateTime data_criacao;
 
     @Column(nullable = false)
@@ -43,6 +44,10 @@ public class Projetos {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "responsavel_id", nullable = false)
     private Usuarios responsavel;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "mentor_id", nullable = false)
+    private Usuarios mentor;
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "grupo_id", unique = true)
