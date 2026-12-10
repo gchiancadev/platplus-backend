@@ -1,6 +1,7 @@
 
 package com.eniac.platpus_backend.dto;
 
+import com.eniac.platpus_backend.domain.enums.StatusSprint;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -14,14 +15,18 @@ public record SprintRequest(
 
         @NotBlank(message = "O nome do Grupo é obrigatório.")
         @Size(max = 150, message = "O nome deve ter no máximo 150 caracteres.")
-        String nome,
+        String sprintName,
+
+        UUID projetoId,
 
         @NotNull(message = "Definir o Lider do projeto é obrigatório.")
         UUID liderId,
 
         @Min(value = 1, message = "A capacidade do grupo deve ser de pelo menos 1 membro.")
-        Integer capacidade,
+        Integer numero,
 
         @NotNull(message = "O mentor é obrigatório.")
-        Set<UUID> mebroIds
+        Set<UUID> mebroIds,
+
+        StatusSprint statusSprint
 ) {}

@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 public record SprintResponse(
 
         UUID id,
-        Integer numero,
+        Integer capacidade,
         String sprintName,
         UUID projeto,
         StatusSprint statusSprint,
