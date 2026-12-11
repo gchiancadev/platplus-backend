@@ -43,7 +43,7 @@ public class GrupoController {
     }
 
     @PutMapping("/{id}")
-    public GrupoResponse atualizarUsuarios(
+    public GrupoResponse atualizarGrupo(
             @PathVariable UUID id,
             @Valid @RequestBody GrupoRequest request) {
 
@@ -52,7 +52,7 @@ public class GrupoController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deletarUsuarios(@PathVariable UUID id) {
+    public void deletarGrupo(@PathVariable UUID id) {
         grupoService.deleteGrupo(id);
     }
 }

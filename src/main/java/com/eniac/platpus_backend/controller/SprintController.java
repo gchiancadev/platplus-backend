@@ -39,7 +39,7 @@ public class SprintController {
     }
 
     @PutMapping("/{id}")
-    public SprintResponse atualizarUasuarios(
+    public SprintResponse atualizarSprint(
             @PathVariable UUID id,
             @Valid @RequestBody SprintRequest request) {
 
@@ -48,7 +48,7 @@ public class SprintController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deletarUsuarios(@PathVariable UUID id) {
+    public void deletarSprint(@PathVariable UUID id) {
         sprintServiceservice.excluir(id);
     }
 }

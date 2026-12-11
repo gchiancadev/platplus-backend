@@ -91,7 +91,7 @@ public class UsuarioService {
             String ra, UsuariosRequest request) {
 
         Usuarios usuarios = iUsuarios.findByRa(ra)
-                .orElseThrow(() -> new ConflitoException(
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Usuário não encontrado."
                 ));
 

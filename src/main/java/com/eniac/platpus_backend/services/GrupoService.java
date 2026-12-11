@@ -2,17 +2,13 @@
 package com.eniac.platpus_backend.services;
 
 import com.eniac.platpus_backend.domain.Grupo;
-import com.eniac.platpus_backend.domain.Projetos;
 import com.eniac.platpus_backend.domain.Usuarios;
 import com.eniac.platpus_backend.domain.enums.Perfil;
 import com.eniac.platpus_backend.dto.GrupoRequest;
 import com.eniac.platpus_backend.dto.GrupoResponse;
-import com.eniac.platpus_backend.dto.ProjetosRequest;
-import com.eniac.platpus_backend.dto.ProjetosResponse;
 import com.eniac.platpus_backend.exception.ConflitoException;
 import com.eniac.platpus_backend.exception.RecursoNaoEncontradoException;
 import com.eniac.platpus_backend.repository.IGrupo;
-import com.eniac.platpus_backend.repository.IProjetos;
 import com.eniac.platpus_backend.repository.IUsuarios;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
@@ -21,7 +17,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 public class GrupoService {
@@ -110,10 +105,10 @@ public class GrupoService {
 
         Set<Usuarios> membros = new HashSet<>();
 
-        if (request.mebroIds() != null && !request.mebroIds().isEmpty()) {
-            List<Usuarios> encrontados = iUsuarios.findAllById(request.mebroIds());
+        if (request.membroIds() != null && !request.membroIds().isEmpty()) {
+            List<Usuarios> encrontados = iUsuarios.findAllById(request.membroIds());
 
-            if (encrontados.size() != request.mebroIds().size()) {
+            if (encrontados.size() != request.membroIds().size()) {
                 throw new ConflitoException("Um ou mais membro não foram encontrado.");
             }
             if (encrontados.size() > capacidade) {
@@ -187,7 +182,7 @@ public class GrupoService {
 
         Usuarios lider = validarLider(request.liderId());
         int capacidade = request.capacidade() != null ? request.capacidade() : grupo.getCapacidade();
-        Set<Usuarios> membros = buscarEValidarMembros(request.mebroIds(), capacidade);
+        Set<Usuarios> membros = buscarEValidarMembros(request.membroIds(), capacidade);
 
         grupo.setNome(request.nome());
         grupo.setLider(lider);

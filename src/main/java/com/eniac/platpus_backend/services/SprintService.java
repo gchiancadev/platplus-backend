@@ -54,6 +54,7 @@ public class SprintService {
         return SprintResponse.fromEntity(sprint);
     }
 
+    @Transactional
     public SprintResponse cadastrar(SprintRequest request) {
         Projetos projeto = buscarProjeto(request.projetoId());
 
@@ -73,7 +74,7 @@ public class SprintService {
         Sprint sprintSalva = iSprint.save(sprint);
         return SprintResponse.fromEntity(sprintSalva);
     }
-
+    @Transactional
     public List<SprintResponse> listarTodos() {
 
         return iSprint.findAll()
@@ -106,12 +107,10 @@ public class SprintService {
         // Busca o projeto informado
         Projetos projeto = buscarProjeto(request.projetoId());
 
-        // Verifica se existe outra sprint com o mesmo número
         boolean numeroDuplicado =
-                iSprint.existsByProjetoIdAndNumeroAndIdNot(
+                iSprint.existsByProjetoIdAndNumero(
                         request.projetoId(),
-                        request.numero(),
-                        id
+                        request.numero()
                 );
 
         if (numeroDuplicado) {
