@@ -14,7 +14,7 @@ import java.util.UUID;
 
 public record ProjetosRequest(
 
-        @Size(max = 50, message = "O ID do desafio deve ter no máximo 50 caracteres.")
+        @Size(max = 20, message = "O ID do desafio deve ter no máximo 50 caracteres.")
         String id_desafio,
 
         @NotBlank(message = "O nome do projeto é obrigatório.")

@@ -8,11 +8,4 @@ import org.springframework.data.repository.query.Param;
 import java.util.UUID;
 
 public interface IGrupo extends JpaRepository<Grupo, UUID> {
-
-    @Query("""
-        SELECT CASE WHEN COUNT(g) > 0 THEN true ELSE false END
-        FROM Grupo g
-        WHERE g.id = :id
-    """)
-    boolean existeIdDesafio(@Param("idDesafio") String idDesafio);
 }

@@ -44,7 +44,6 @@ public record UsuariosRequest(
 
         usuario.setRa(ra);
         usuario.setNome(nome);
-        usuario.setEmail(email);
         usuario.setTelefone(telefone);
         usuario.setPerfil(perfil);
         usuario.setSetor(setor);
@@ -55,7 +54,6 @@ public record UsuariosRequest(
 
     public void preencher(Usuarios usuario, Setor setor) {
         usuario.setNome(nome);
-        usuario.setEmail(email);
         usuario.setTelefone(telefone);
         usuario.setPerfil(perfil);
         usuario.setSetor(setor);

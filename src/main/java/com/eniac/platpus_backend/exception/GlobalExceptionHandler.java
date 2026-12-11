@@ -57,7 +57,7 @@ public class GlobalExceptionHandler {
                 List.of(ex.getMessage())
         );
         return  ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
+                .status(HttpStatus.NOT_FOUND)
                 .body(response);
     }
 

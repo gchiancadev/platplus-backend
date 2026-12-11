@@ -51,4 +51,10 @@ public class SprintController {
     public void deletarSprint(@PathVariable UUID id) {
         sprintServiceservice.excluir(id);
     }
+
+    @GetMapping("/projeto/{projetoId}")
+    public List<SprintResponse> listarPorProjeto(
+            @PathVariable UUID projetoId) {
+        return sprintServiceservice.listarPorProjeto(projetoId);
+    }
 }

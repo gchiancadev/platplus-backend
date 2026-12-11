@@ -37,7 +37,8 @@ public class SprintService {
     private Projetos buscarProjeto(UUID projetoID) {
 
         if (projetoID == null) {
-            return null;
+            new RecursoNaoEncontradoException(
+                    "Projeto não encontrado.");
         }
 
         return iProjetos.findById(projetoID)
@@ -108,9 +109,10 @@ public class SprintService {
         Projetos projeto = buscarProjeto(request.projetoId());
 
         boolean numeroDuplicado =
-                iSprint.existsByProjetoIdAndNumero(
+                iSprint.existsByProjetoIdAndNumeroAndIdNot(
                         request.projetoId(),
-                        request.numero()
+                        request.numero(),
+                        id
                 );
 
         if (numeroDuplicado) {
@@ -135,14 +137,32 @@ public class SprintService {
         return SprintResponse.fromEntity(sprintAtualizada);
     }
 
-    private void validarSequencia(UUID projetoID, Integer numero, StatusSprint novoStatus) {
+
+    private void validarSequencia(
+            UUID projetoId,
+            Integer numero,
+            StatusSprint novoStatus
+    ) {
+
         if (novoStatus != StatusSprint.EM_ANDAMENTO || numero == 1) {
             return;
         }
 
-        iSprint.findByProjetoIdAndNumero(projetoID, numero - 1)
-                .orElseThrow(() -> new ConflitoException("A sprint anterior ainda não foi cadastrada."));
+        Sprint sprintAnterior = iSprint
+                .findByProjetoIdAndNumero(projetoId, numero - 1)
+                .orElseThrow(() ->
+                        new ConflitoException(
+                                "A sprint anterior ainda não foi cadastrada."
+                        )
+                );
+
+        if (sprintAnterior.getStatusSprint() != StatusSprint.APROVADA) {
+            throw new ConflitoException(
+                    "A sprint anterior precisa ser aprovada pela Qualidade."
+            );
+        }
     }
+
 
     private void validarDados(UUID projetoID, Integer numero, StatusSprint novoSprint) {
 

@@ -19,14 +19,9 @@ public record SprintRequest(
 
         UUID projetoId,
 
-        @NotNull(message = "Definir o Lider do projeto é obrigatório.")
-        UUID liderId,
-
         @Min(value = 1, message = "A capacidade do grupo deve ser de pelo menos 1 membro.")
         Integer numero,
 
-        @NotNull(message = "O mentor é obrigatório.")
-        Set<UUID> mebroIds,
-
+        @NotNull
         StatusSprint statusSprint
 ) {}

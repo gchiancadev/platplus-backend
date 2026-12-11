@@ -90,6 +90,10 @@ public class UsuarioService {
     public UsuariosResponse atualizarUsuarios(
             String ra, UsuariosRequest request) {
 
+        if (iUsuarios.existsByEmail(request.email())) {
+            throw new ConflitoException("Este e-mail já está cadastrado.");
+        }
+
         Usuarios usuarios = iUsuarios.findByRa(ra)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Usuário não encontrado."

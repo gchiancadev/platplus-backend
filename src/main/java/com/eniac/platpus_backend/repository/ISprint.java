@@ -16,4 +16,10 @@ public interface ISprint extends JpaRepository<Sprint, UUID> {
     Optional<Sprint> findByProjetoIdAndNumero(UUID projetoId, Integer numero);
 
     boolean existsByProjetoIdAndNumero(UUID projetctId, Integer numero);
+
+    boolean existsByProjetoIdAndNumeroAndIdNot(
+            UUID projetoId,
+            Integer numero,
+            UUID id
+    );
 }
